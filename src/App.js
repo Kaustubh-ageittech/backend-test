@@ -1,24 +1,40 @@
-import logo from './logo.svg';
-import './App.css';
+import "./App.css";
+import { useState } from "react";
+import CandidateForm from "./components/CandidateForm/CandidateForm";
+import TestWithInstructions from "./pages/TestWithInstructions";
+import ResultPage from "./components/ResultPage/ResultPage";
+import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+import { QUESTIONS } from "./constants/questions";
 
 function App() {
+  const [step, setStep] = useState("form");
+  const [user, setUser] = useState(null);
+  const [score, setScore] = useState(0);
+
+  const startTest = (data) => {
+    setUser(data);
+    setStep("test");
+  };
+
+  const finishTest = (finalScore) => {
+    setScore(finalScore);
+    setStep("result");
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ErrorBoundary>
+      <div className="App">
+        {step === "form" && <CandidateForm onStart={startTest} />}
+        {step === "test" && <TestWithInstructions onFinish={finishTest} />}
+        {step === "result" && (
+          <ResultPage
+            user={user}
+            totalQuestions={QUESTIONS.length}
+            score={score}
+          />
+        )}
+      </div>
+    </ErrorBoundary>
   );
 }
 
